@@ -1,0 +1,44 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { davrlar } from '../../data/tarix';
+import Eras from '../../components/Eras.astro';
+
+const site = Astro.site!;
+const description = 'Buxoro tarixi davrlar bo‘yicha: qadimiy voha, Islomning kirib kelishi, Somoniylar, Qoraxoniylar, Temuriylar, Shayboniylar, amirlik va mustaqillik davri.';
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'Buxoro tarixi',
+    description,
+    url: new URL('/tarix/', site).href,
+    inLanguage: 'uz',
+    hasPart: davrlar.map((d) => ({ '@type': 'Article', headline: `${d.title} (${d.era})`, url: new URL(`/tarix/${d.slug}/`, site).href })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Bosh sahifa', item: site.href },
+      { '@type': 'ListItem', position: 2, name: 'Buxoro tarixi', item: new URL('/tarix/', site).href },
+    ],
+  },
+];
+---
+<Layout title="Buxoro tarixi — 2500 yillik davrlar silsilasi | Buxorolik" description={description} schema={schema}>
+  <header class="page-hero">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Yo‘l"><a href="/">Bosh sahifa</a><span>Tarix</span></nav>
+      <h1>Buxoro tarixi</h1>
+      <p class="lead">Zarafshon vohasidagi qadimiy qal’adan YUNESKO merosiga aylangan shahargacha — o‘n bir davr, har biri alohida sahifada.</p>
+    </div>
+  </header>
+
+  <section class="wrap listing">
+    <div class="intro reveal">
+      <p>Buxoro tarixi bu yerda shartli ravishda o‘n bir davrga bo‘lingan. Har bir davr sahifasida voqealar bayoni, asosiy sanalar, xronologiya va o‘sha davrdan qolgan yodgorliklar ro‘yxati bor.</p>
+      <p>Qadimiy va ilk islomiy davrga oid ma’lumotlarning asosiy manbai — X asr tarixchisi Narshaxiyning “Buxoro tarixi” asari. Rivoyatlar matnda rivoyat deb ko‘rsatilgan.</p>
+    </div>
+    <Eras />
+  </section>
+</Layout>

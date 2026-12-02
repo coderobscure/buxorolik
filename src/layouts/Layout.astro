@@ -1,0 +1,165 @@
+---
+import '../styles/global.css';
+import { getImage, Image } from 'astro:assets';
+import logoWhite from '../../icons/buxorolik_logo_white_crisp.png'; // to‘q fon uchun logotip
+import { ClientRouter } from 'astro:transitions';
+import type { ImageMetadata } from 'astro';
+import { photo } from '../data/photos';
+import { site as cfg } from '../data/site';
+
+interface Props {
+  title: string;
+  description: string;
+  ogType?: 'website' | 'article';
+  schema?: object[]; // JSON-LD (schema.org)
+  image?: ImageMetadata; // ijtimoiy tarmoqlar uchun rasm (bo‘lmasa — Poi Kalon)
+}
+const { description, ogType = 'website', schema = [], image = photo('poi-kalon').src } = Astro.props;
+const title = Astro.props.title.length > 66 ? Astro.props.title.replace(/ \| Buxorolik$/, '') : Astro.props.title;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const og = await getImage({ src: image, width: 1200, height: 630, fit: 'cover', format: 'jpg' });
+const ogImage = new URL(og.src, Astro.site);
+const SITE = 'Buxorolik';
+
+const nav = [
+  ['/tarix/', 'Tarix'],
+  ['/yodgorliklar/', 'Yodgorliklar'],
+  ['/allomalar/', 'Allomalar'],
+  ['/hunar/', 'Hunarmandchilik'],
+  ['/bugun/', 'Bugungi Buxoro'],
+];
+const here = Astro.url.pathname;
+---
+<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="theme-color" content="#0c1a40" />
+
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={SITE} />
+    <meta property="og:locale" content="uz_UZ" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={title} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="author" content="Buxorolik" />
+    <link rel="alternate" hreflang="uz" href={canonical} />
+    <link rel="alternate" hreflang="x-default" href={canonical} />
+    {cfg.googleVerification && <meta name="google-site-verification" content={cfg.googleVerification} />}
+    {cfg.yandexVerification && <meta name="yandex-verification" content={cfg.yandexVerification} />}
+
+    <!-- Mahalliy qidiruv uchun joylashuv -->
+    <meta name="geo.region" content="UZ-BU" />
+    <meta name="geo.placename" content="Buxoro" />
+    <meta name="geo.position" content="39.7747;64.4286" />
+    <meta name="ICBM" content="39.7747, 64.4286" />
+
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="sitemap" href="/sitemap.xml" />
+    <link rel="preconnect" href="https://api.fontshare.com" />
+    <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600&f[]=satoshi@400,500,700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@600&display=swap" rel="stylesheet" />
+
+    {schema.map((s) => <script type="application/ld+json" set:html={JSON.stringify(s)} />)}
+    <script is:inline>document.documentElement.classList.add('js');</script>
+    <!-- Sahifalar orasida silliq o‘tish (rasm kartochkadan sahifaga "uchib" o‘tadi) -->
+    <ClientRouter />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Asosiy mazmunga o‘tish</a>
+    <header class="top">
+      <div class="top-in">
+        <a href="/" class="brand" aria-label="Buxorolik — bosh sahifa"><Image src={logoWhite} alt="Buxorolik" height={100} widths={[300]} loading="eager" /></a>
+        <button class="menu-btn" aria-expanded="false" aria-controls="nav" aria-label="Menyu"><i></i><i></i><i></i></button>
+        <nav id="nav" aria-label="Asosiy menyu">
+          {nav.map(([href, label]) => <a href={href} aria-current={here.startsWith(href) ? 'page' : undefined}>{label}</a>)}
+        </nav>
+      </div>
+      <div class="koshin" aria-hidden="true"></div>
+    </header>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <footer class="foot">
+      <div class="koshin" aria-hidden="true"></div>
+      <div class="foot-in">
+        <div>
+          <a href="/" class="brand"><Image src={logoWhite} alt="Buxorolik" height={100} widths={[300]} loading="lazy" /></a>
+          <p>Buxoroning tarixi va bugunini ehtirom bilan aks ettirish maqsadida tayyorlandi.</p>
+        </div>
+        <nav aria-label="Pastki menyu">
+          {nav.map(([href, label]) => <a href={href}>{label}</a>)}
+        </nav>
+        <p class="attr">
+          Fotosuratlar: Wikimedia Commons mualliflari, ochiq litsenziyalar asosida ·
+          <a href="/rasmlar/">Rasmlar mualliflari va litsenziyalari</a>
+        </p>
+      </div>
+    </footer>
+
+    <script>
+      // Har sahifa ochilganda (silliq o‘tishdan keyin ham) qayta ulanadi
+      document.addEventListener('astro:page-load', () => {
+        document.documentElement.classList.add('js');
+        const btn = document.querySelector<HTMLButtonElement>('.menu-btn')!;
+        const nav = document.getElementById('nav')!;
+        const setOpen = (open: boolean) => { nav.classList.toggle('open', open); btn.setAttribute('aria-expanded', String(open)); };
+        btn.onclick = () => setOpen(!nav.classList.contains('open'));
+        nav.onclick = () => setOpen(false);
+
+        const io = new IntersectionObserver((entries) => {
+          for (const e of entries) if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+        }, { rootMargin: '0px 0px -8% 0px' });
+        document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+      });
+
+      // 3D skaner: tugma bosilgandagina yuklanadi (Sketchfab ko‘rsatkichi)
+      document.addEventListener('click', (ev) => {
+        const box = (ev.target as Element).closest<HTMLElement>('[data-model]');
+        if (!box || box.querySelector('iframe')) return;
+        const f = document.createElement('iframe');
+        f.src = `https://sketchfab.com/models/${box.dataset.model}/embed?autostart=1&autospin=0.3&ui_infos=0&ui_inspector=0&ui_settings=0&ui_help=0&ui_annotations=0&ui_theme=dark`;
+        f.title = box.dataset.title ?? '3D model';
+        f.allow = 'autoplay; fullscreen; xr-spatial-tracking';
+        f.allowFullscreen = true;
+        box.replaceChildren(f);
+      });
+
+      // Rasmli kartochkalar kursorga qarab 3D egiladi
+      if (matchMedia('(hover: hover)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        let cur: HTMLElement | null = null;
+        document.addEventListener('pointermove', (ev) => {
+          const el = (ev.target as Element).closest<HTMLElement>('.tilt');
+          if (cur && cur !== el) { cur.style.removeProperty('--rx'); cur.style.removeProperty('--ry'); }
+          cur = el;
+          if (!el) return;
+          const r = el.getBoundingClientRect();
+          el.style.setProperty('--ry', `${((ev.clientX - r.left) / r.width - 0.5) * 9}deg`);
+          el.style.setProperty('--rx', `${(0.5 - (ev.clientY - r.top) / r.height) * 7}deg`);
+        }, { passive: true });
+      }
+    </script>
+  </body>
+</html>

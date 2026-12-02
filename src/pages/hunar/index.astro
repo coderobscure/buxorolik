@@ -1,0 +1,30 @@
+---
+import { Image } from 'astro:assets';
+import Listing from '../../components/Listing.astro';
+import { hunarlar } from '../../data/hunarlar';
+import { domes } from '../../data/buxoro';
+import { photo } from '../../data/photos';
+const toqi = photo('toqi');
+---
+<Listing
+  path="/hunar/"
+  title="Hunarmandchilik"
+  seoTitle="Buxoro hunarmandchiligi — zardo‘zlik, kulolchilik, so‘zana | Buxorolik"
+  description="Buxoro hunarlari: zardo‘zlik, G‘ijduvon kulolchiligi, misgarlik va so‘zana — tarixi, texnikasi va bugungi holati. Savdo gumbazlari haqida."
+  lead="Buxoro Buyuk Ipak yo‘lidagi savdo shahri sifatida hunarmandlari bilan dong taratgan. To‘rt asosiy hunar — zardo‘zlik, kulolchilik, misgarlik va kashtachilik haqida batafsil o‘qing."
+  intro={[
+    'Eski Buxoroda hunarmandlar kasbiga qarab alohida mahalla va rastalarda ishlagan. XVI asrda chorrahalarga qurilgan gumbazli savdo toqlari — Toqi Zargaron, Toqi Telpakfurushon va Toqi Sarrofon shu ixtisoslashuvning yodgorligidir.',
+    'Hunarlar ustozdan shogirdga, ko‘pincha otadan o‘g‘ilga o‘tgan. Bugun ham savdo toqlari va eski shahar hovlilarida ustaxonalar ishlaydi — ularda buyum qanday yasalishini o‘z ko‘zingiz bilan ko‘rish mumkin.',
+  ]}
+  items={hunarlar.map((e) => ({ href: `/hunar/${e.slug}/`, photoKey: e.photo, title: e.title, summary: e.summary, kicker: e.kicker, badge: e.model && '3D skaner', vt: `hun-${e.slug}` }))}
+>
+  <div class="domes reveal">
+    <Image src={toqi.src} alt={toqi.alt} widths={[480, 900]} sizes="(max-width: 900px) 100vw, 420px" width={900} height={600} fit="cover" loading="lazy" />
+    <div>
+      <h2>Savdo gumbazlari</h2>
+      <ul>
+        {domes.map((d) => <li><strong>{d.name}</strong><span>{d.text}</span></li>)}
+      </ul>
+    </div>
+  </div>
+</Listing>

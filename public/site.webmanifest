@@ -1,0 +1,13 @@
+{
+  "name": "Buxorolik — Buxoro tarixi va yodgorliklari",
+  "short_name": "Buxorolik",
+  "lang": "uz",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f6efe1",
+  "theme_color": "#0c1a40",
+  "icons": [
+    { "src": "/favicon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/favicon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

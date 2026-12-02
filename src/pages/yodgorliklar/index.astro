@@ -1,0 +1,17 @@
+---
+import Listing from '../../components/Listing.astro';
+import { yodgorliklar } from '../../data/yodgorliklar';
+---
+<Listing
+  path="/yodgorliklar/"
+  title="Yodgorliklar"
+  seoTitle="Buxoro yodgorliklari — 15 ta me’moriy obida tarixi va suratlari | Buxorolik"
+  description="Buxoroning eng muhim me’moriy yodgorliklari: Minorai Kalon, Ark qal’asi, Somoniylar maqbarasi, Labi hovuz, Chor Minor va boshqalar — tarixi, me’morchiligi va suratlari."
+  lead="Buxoroning tarixiy markazida 140 dan ortiq me’moriy yodgorlik saqlangan. Quyida ularning eng muhim o‘n beshtasi — har biri alohida sahifada, tarixi, me’morchiligi va asosiy ma’lumotlari bilan."
+  intro={[
+    'Buxoro obidalarini uch guruhga ajratib ko‘rish qulay. Birinchisi — shahar yuragidagi ansambllar: Poi Kalon (Minorai Kalon, Kalon masjidi, Mir Arab madrasasi), Labi hovuz hamda yuzma-yuz turgan Ulug‘bek va Abdulazizxon madrasalari. Ular bir-biridan piyoda bir necha daqiqalik masofada joylashgan.',
+    'Ikkinchi guruh — shaharning g‘arbiy qismi: Ark qal’asi, uning qarshisidagi Bolo hovuz masjidi, bog‘ ichidagi Ismoil Somoniy maqbarasi va Chashmai Ayub. Uchinchisi — shahar tashqarisidagi maskanlar: Sitorai Mohi Xosa saroyi va Bahouddin Naqshband majmuasi.',
+    'Eng qadimgisi — IX–X asrga oid Somoniylar maqbarasi, eng yoshi — 1807-yilda qurilgan Chor Minor. Shu ming yillik oraliqda Buxoro me’morchiligining barcha asosiy bosqichlarini kuzatish mumkin.',
+  ]}
+  items={yodgorliklar.map((e) => ({ href: `/yodgorliklar/${e.slug}/`, photoKey: e.photo, title: e.title, summary: e.summary, kicker: e.kicker, badge: e.model && '3D skaner', vt: `yod-${e.slug}` }))}
+/>

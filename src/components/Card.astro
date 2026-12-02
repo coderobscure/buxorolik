@@ -1,0 +1,19 @@
+---
+// Rasmli kartochka (ravoq ichidagi surat) — barcha ro‘yxat sahifalarida bir xil
+import { Image } from 'astro:assets';
+import { photo, type PhotoKey } from '../data/photos';
+
+interface Props { href: string; photoKey: PhotoKey; title: string; summary: string; kicker?: string; badge?: string; more?: string; vt?: string }
+const { href, photoKey, title, summary, kicker, badge, more = 'Batafsil', vt } = Astro.props;
+const ph = photo(photoKey);
+---
+<a class="card pic tilt reveal" href={href}>
+  <span class="ravoq"><Image src={ph.src} alt={ph.alt} widths={[480, 800]} sizes="(max-width: 700px) 100vw, 380px" width={800} height={534} fit="cover" loading="lazy" transition:name={vt} /></span>
+  <div class="card-body">
+    {kicker && <span class="date">{kicker}</span>}
+    {badge && <span class="badge3d">{badge}</span>}
+    <h3>{title}</h3>
+    <p>{summary}</p>
+    <span class="more">{more} <span aria-hidden="true">→</span></span>
+  </div>
+</a>

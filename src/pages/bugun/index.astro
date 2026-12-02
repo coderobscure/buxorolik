@@ -1,0 +1,16 @@
+---
+import Listing from '../../components/Listing.astro';
+import { bugun } from '../../data/bugun';
+---
+<Listing
+  path="/bugun/"
+  title="Bugungi Buxoro"
+  seoTitle="Bugungi Buxoro (2026) — aholi, turizm, transport, iqtisodiyot | Buxorolik"
+  description="Bugungi Buxoro raqamlarda: aholi va bosh reja, turizm, transport, ta’lim, investitsiya va YUNESKO merosi — 2026-yil holati, manbalar bilan."
+  lead="Bugungi Buxoro — yiliga millionlab mehmon qabul qiladigan, tez o‘sayotgan viloyat markazi. Yetti mavzu bo‘yicha aniq raqamlar, sanalar va manbalar."
+  intro={[
+    'Bu bo‘limdagi ma’lumotlar 2026-yil dekabr holatiga ko‘ra rasmiy e’lonlar va matbuot xabarlaridan olingan. Har sahifaning oxirida manba havolalari bor.',
+    'Raqamlarning bir qismi — tasdiqlangan rejalar va belgilangan maqsadlar. Ular matnda reja sifatida ko‘rsatilgan, amalga oshgan natija sifatida emas.',
+  ]}
+  items={bugun.map((e) => ({ href: `/bugun/${e.slug}/`, photoKey: e.photo, title: e.title, summary: e.summary, kicker: e.kicker, vt: `bug-${e.slug}` }))}
+/>

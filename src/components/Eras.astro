@@ -1,0 +1,24 @@
+---
+// Tarix davrlari ro‘yxati (bosh sahifa va /tarix/ uchun)
+import { Image } from 'astro:assets';
+import { davrlar } from '../data/tarix';
+import { photo, eraPhoto } from '../data/photos';
+---
+<ol class="eras">
+  {davrlar.map((d) => {
+    const ph = photo(eraPhoto[d.slug]);
+    return (
+      <li class="reveal">
+        <a href={`/tarix/${d.slug}/`}>
+          <span class="ravoq"><Image src={ph.src} alt="" widths={[160, 320]} sizes="132px" width={320} height={214} fit="cover" loading="lazy" transition:name={`davr-${d.slug}`} /></span>
+          <span class="era">{d.era}</span>
+          <span class="body">
+            <strong>{d.title}</strong>
+            <span>{d.summary}</span>
+          </span>
+          <span class="go" aria-hidden="true">→</span>
+        </a>
+      </li>
+    );
+  })}
+</ol>

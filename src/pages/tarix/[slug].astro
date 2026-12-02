@@ -1,0 +1,33 @@
+---
+import Detail from '../../components/Detail.astro';
+import { davrlar, type Davr } from '../../data/tarix';
+import { eraPhoto } from '../../data/photos';
+import { xronologiya } from '../../data/xronologiya';
+
+export function getStaticPaths() {
+  return davrlar.map((d, i) => ({ params: { slug: d.slug }, props: { d, prev: davrlar[i - 1], next: davrlar[i + 1], n: i + 1 } }));
+}
+interface Props { d: Davr; prev?: Davr; next?: Davr; n: number }
+const { d, prev, next, n } = Astro.props;
+const link = (x?: Davr) => x && { href: `/tarix/${x.slug}/`, title: x.title, sub: x.era };
+---
+<Detail
+  path={`/tarix/${d.slug}/`}
+  crumb={{ label: 'Buxoro tarixi', href: '/tarix/' }}
+  chip={`${String(n).padStart(2, '0')} / ${davrlar.length} · ${d.era}`}
+  title={d.title}
+  seoTitle={`${d.title} (${d.era}) — Buxoro tarixi | Buxorolik`}
+  summary={d.summary}
+  lead={d.lead}
+  photoKey={eraPhoto[d.slug]}
+  vt={`davr-${d.slug}`}
+  facts={d.facts}
+  factsTitle="Asosiy sanalar"
+  sections={d.sections}
+  timeline={xronologiya[d.slug]}
+  lists={[{ h: 'Shu davr yodgorliklari', items: d.monuments }]}
+  manbalar={d.manbalar}
+  prev={link(prev)}
+  next={link(next)}
+  labels={['Oldingi davr', 'Keyingi davr']}
+/>
