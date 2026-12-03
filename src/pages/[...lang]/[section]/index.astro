@@ -1,0 +1,113 @@
+---
+// Bo‘lim sahifasi: sarlavha, kirish so‘zi va barcha mavzular — barcha bo‘limlar va tillar uchun
+import { Image } from 'astro:assets';
+import Layout from '../../../layouts/Layout.astro';
+import Card from '../../../components/Card.astro';
+import Embed from '../../../components/Embed.astro';
+import MapBox from '../../../components/MapBox.astro';
+import { SECTIONS, PIRLAR_VIDEO, type Section } from '../../../data/sections';
+import { entries } from '../../../data/content';
+import { photo } from '../../../data/photos';
+import { LANGS, langOf, langParam, to, ui } from '../../../i18n';
+
+export function getStaticPaths() {
+  return LANGS.flatMap((lang) => SECTIONS.map((section) => ({ params: { lang: langParam(lang), section: section.path }, props: { section } })));
+}
+interface Props { section: Section }
+const { section } = Astro.props;
+
+const lang = langOf(Astro.url.pathname);
+const t = ui(lang), L = t.labels, S = t.sections[section.key];
+const site = Astro.site!;
+const items = entries(section.key, lang);
+const hrefOf = (slug: string) => to(lang, `/${section.path}/${slug}/`);
+const url = new URL(to(lang, `/${section.path}/`), site).href;
+const toqi = photo('toqi', lang);
+
+const schema = [
+  {
+    '@context': 'https://schema.org', '@type': 'CollectionPage', name: S.h1, description: S.description, url, inLanguage: lang,
+    mainEntity: {
+      '@type': 'ItemList', numberOfItems: items.length,
+      itemListElement: items.map((e, i) => ({ '@type': 'ListItem', position: i + 1, name: e.title, url: new URL(hrefOf(e.slug), site).href })),
+    },
+  },
+  {
+    '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: L.home, item: new URL(to(lang, '/'), site).href },
+      { '@type': 'ListItem', position: 2, name: t.nav[section.key], item: url },
+    ],
+  },
+];
+---
+<Layout title={S.seoTitle} description={S.description} schema={schema} image={photo(section.photo).src}>
+  <header class="page-hero">
+    <div class="wrap">
+      <nav class="crumbs" aria-label={L.breadcrumb}><a href={to(lang, '/')}>{L.home}</a><span>{t.nav[section.key]}</span></nav>
+      <h1>{S.h1}</h1>
+      <p class="lead">{S.lead}</p>
+    </div>
+  </header>
+
+  <section class="wrap listing">
+    <div class="intro reveal">
+      {S.intro.map((p) => <p>{p}</p>)}
+    </div>
+
+    {section.key === 'pirlar' && (
+      <div class="route reveal">
+        <h2>{t.sections.pirlar.mapTitle}</h2>
+        <MapBox points={items.map((e) => e.geo!)} zoom={10} title={t.sections.pirlar.mapTitle} />
+        <p class="model-note">{t.sections.pirlar.mapNote}</p>
+      </div>
+    )}
+
+    {section.rows ? (
+      <ol class="eras">
+        {items.map((e) => {
+          const ph = photo(e.photo, lang);
+          return (
+            <li class="reveal">
+              <a href={hrefOf(e.slug)}>
+                <span class="ravoq"><Image src={ph.src} alt="" widths={[160, 320]} sizes="132px" width={320} height={214} fit="cover" loading="lazy" transition:name={`${section.vt}-${e.slug}`} /></span>
+                <span class="era">{e.kicker}</span>
+                <span class="body">
+                  <strong>{e.title}</strong>
+                  <span>{e.summary}</span>
+                </span>
+                <span class="go arr" aria-hidden="true">→</span>
+              </a>
+            </li>
+          );
+        })}
+      </ol>
+    ) : (
+      <div class="grid cards">
+        {items.map((e) => <Card href={hrefOf(e.slug)} photoKey={e.photo} title={e.title} summary={e.summary} kicker={e.kicker} badge={e.model && L.scan} more={S.more} vt={`${section.vt}-${e.slug}`} />)}
+      </div>
+    )}
+
+    {section.key === 'pirlar' && (
+      <div class="route reveal">
+        <h2>{L.video}</h2>
+        <Embed src={`https://www.youtube-nocookie.com/embed/${PIRLAR_VIDEO.id}?autoplay=1&rel=0`} title={PIRLAR_VIDEO.title} button={`▶ ${L.playVideo}`}>
+          <img src={`https://i.ytimg.com/vi/${PIRLAR_VIDEO.id}/hqdefault.jpg`} alt={PIRLAR_VIDEO.title} loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+        </Embed>
+        <p class="model-note">{PIRLAR_VIDEO.title} — {PIRLAR_VIDEO.channel}, YouTube. {L.videoLoads}</p>
+      </div>
+    )}
+
+    {section.key === 'hunar' && (
+      <div class="domes reveal">
+        <Image src={toqi.src} alt={toqi.alt} widths={[480, 900]} sizes="(max-width: 900px) 100vw, 420px" width={900} height={600} fit="cover" loading="lazy" />
+        <div>
+          <h2>{t.sections.hunar.domesTitle}</h2>
+          <ul>
+            {t.sections.hunar.domes.map((d) => <li><strong>{d.name}</strong><span>{d.text}</span></li>)}
+          </ul>
+        </div>
+      </div>
+    )}
+  </section>
+</Layout>

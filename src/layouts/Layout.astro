@@ -6,6 +6,8 @@ import { ClientRouter } from 'astro:transitions';
 import type { ImageMetadata } from 'astro';
 import { photo } from '../data/photos';
 import { site as cfg } from '../data/site';
+import { SECTIONS } from '../data/sections';
+import { LANGS, LANG_NAMES, LANG_SHORT, OG_LOCALE, bare, dirOf, langOf, to, ui } from '../i18n';
 
 interface Props {
   title: string;
@@ -13,37 +15,38 @@ interface Props {
   ogType?: 'website' | 'article';
   schema?: object[]; // JSON-LD (schema.org)
   image?: ImageMetadata; // ijtimoiy tarmoqlar uchun rasm (bo‘lmasa — Poi Kalon)
+  noindex?: boolean;
 }
-const { description, ogType = 'website', schema = [], image = photo('poi-kalon').src } = Astro.props;
+const { description, ogType = 'website', schema = [], image = photo('poi-kalon').src, noindex = false } = Astro.props;
+// Juda uzun sarlavhada sayt nomi qo‘shimchasi tushirib qoldiriladi (Google ~60 belgidan keyin kesadi)
 const title = Astro.props.title.length > 66 ? Astro.props.title.replace(/ \| Buxorolik$/, '') : Astro.props.title;
-const canonical = new URL(Astro.url.pathname, Astro.site);
-const og = await getImage({ src: image, width: 1200, height: 630, fit: 'cover', format: 'jpg' });
-const ogImage = new URL(og.src, Astro.site);
-const SITE = 'Buxorolik';
 
-const nav = [
-  ['/tarix/', 'Tarix'],
-  ['/yodgorliklar/', 'Yodgorliklar'],
-  ['/allomalar/', 'Allomalar'],
-  ['/hunar/', 'Hunarmandchilik'],
-  ['/bugun/', 'Bugungi Buxoro'],
-];
+const lang = langOf(Astro.url.pathname);
+const path = bare(Astro.url.pathname); // til prefiksisiz yo‘l — boshqa tildagi shu sahifaga havola uchun
+const t = ui(lang);
+const abs = (p: string) => new URL(p, Astro.site).href;
+const canonical = abs(Astro.url.pathname);
+const og = await getImage({ src: image, width: 1200, height: 630, fit: 'cover', format: 'jpg' });
+const ogImage = abs(og.src);
+
+const nav = SECTIONS.map((s) => ({ href: to(lang, `/${s.path}/`), label: t.nav[s.key] }));
 const here = Astro.url.pathname;
 ---
 <!doctype html>
-<html lang="uz">
+<html lang={lang} dir={dirOf(lang)}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="robots" content={noindex ? 'noindex' : 'index, follow, max-image-preview:large'} />
     <meta name="theme-color" content="#0c1a40" />
 
     <meta property="og:type" content={ogType} />
-    <meta property="og:site_name" content={SITE} />
-    <meta property="og:locale" content="uz_UZ" />
+    <meta property="og:site_name" content={t.siteName} />
+    <meta property="og:locale" content={OG_LOCALE[lang]} />
+    {LANGS.filter((l) => l !== lang).map((l) => <meta property="og:locale:alternate" content={OG_LOCALE[l]} />)}
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
@@ -56,8 +59,9 @@ const here = Astro.url.pathname;
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
     <meta name="author" content="Buxorolik" />
-    <link rel="alternate" hreflang="uz" href={canonical} />
-    <link rel="alternate" hreflang="x-default" href={canonical} />
+    <!-- Shu sahifaning boshqa tillardagi nusxalari -->
+    {!noindex && LANGS.map((l) => <link rel="alternate" hreflang={l} href={abs(to(l, path))} />)}
+    {!noindex && <link rel="alternate" hreflang="x-default" href={abs(path)} />}
     {cfg.googleVerification && <meta name="google-site-verification" content={cfg.googleVerification} />}
     {cfg.yandexVerification && <meta name="yandex-verification" content={cfg.yandexVerification} />}
 
@@ -72,12 +76,19 @@ const here = Astro.url.pathname;
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <link rel="sitemap" href="/sitemap.xml" />
-    <link rel="preconnect" href="https://api.fontshare.com" />
-    <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600&f[]=satoshi@400,500,700&display=swap" rel="stylesheet" />
-    <link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@600&display=swap" rel="stylesheet" />
+    <!-- Shriftlar tilga qarab: lotin (uz, en), kirill (ru), arab (ar) -->
+    {(lang === 'uz' || lang === 'en') && (
+      <>
+        <link rel="preconnect" href="https://api.fontshare.com" />
+        <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin />
+        <link href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600&f[]=satoshi@400,500,700&display=swap" rel="stylesheet" />
+        <link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@600&display=swap" rel="stylesheet" />
+      </>
+    )}
+    {lang === 'ru' && <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;700&family=Wix+Madefor+Display:wght@600;700&family=Reem+Kufi:wght@600&display=swap" rel="stylesheet" />}
+    {lang === 'ar' && <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Reem+Kufi:wght@500;600;700&display=swap" rel="stylesheet" />}
 
     {schema.map((s) => <script type="application/ld+json" set:html={JSON.stringify(s)} />)}
     <script is:inline>document.documentElement.classList.add('js');</script>
@@ -86,13 +97,16 @@ const here = Astro.url.pathname;
     <slot name="head" />
   </head>
   <body>
-    <a class="skip" href="#main">Asosiy mazmunga o‘tish</a>
+    <a class="skip" href="#main">{t.labels.skip}</a>
     <header class="top">
       <div class="top-in">
-        <a href="/" class="brand" aria-label="Buxorolik — bosh sahifa"><Image src={logoWhite} alt="Buxorolik" height={100} widths={[300]} loading="eager" /></a>
-        <button class="menu-btn" aria-expanded="false" aria-controls="nav" aria-label="Menyu"><i></i><i></i><i></i></button>
-        <nav id="nav" aria-label="Asosiy menyu">
-          {nav.map(([href, label]) => <a href={href} aria-current={here.startsWith(href) ? 'page' : undefined}>{label}</a>)}
+        <a href={to(lang, '/')} class="brand" aria-label={`${t.siteName} — ${t.labels.home}`}><Image src={logoWhite} alt="Buxorolik" height={100} widths={[300]} loading="eager" /></a>
+        <button class="menu-btn" aria-expanded="false" aria-controls="nav" aria-label={t.labels.menu}><i></i><i></i><i></i></button>
+        <nav id="nav" aria-label={t.labels.mainNav}>
+          {nav.map((n) => <a href={n.href} aria-current={here.startsWith(n.href) ? 'page' : undefined}>{n.label}</a>)}
+          <span class="langs" role="group" aria-label={t.labels.language}>
+            {LANGS.map((l) => <a href={to(l, path)} hreflang={l} lang={l} title={LANG_NAMES[l]} aria-current={l === lang ? 'true' : undefined}>{LANG_SHORT[l]}</a>)}
+          </span>
         </nav>
       </div>
       <div class="koshin" aria-hidden="true"></div>
@@ -106,15 +120,14 @@ const here = Astro.url.pathname;
       <div class="koshin" aria-hidden="true"></div>
       <div class="foot-in">
         <div>
-          <a href="/" class="brand"><Image src={logoWhite} alt="Buxorolik" height={100} widths={[300]} loading="lazy" /></a>
-          <p>Buxoroning tarixi va bugunini ehtirom bilan aks ettirish maqsadida tayyorlandi.</p>
+          <a href={to(lang, '/')} class="brand"><Image src={logoWhite} alt="Buxorolik" height={100} widths={[300]} loading="lazy" /></a>
+          <p>{t.footer.about}</p>
         </div>
-        <nav aria-label="Pastki menyu">
-          {nav.map(([href, label]) => <a href={href}>{label}</a>)}
+        <nav aria-label={t.labels.footerNav}>
+          {nav.map((n) => <a href={n.href}>{n.label}</a>)}
         </nav>
         <p class="attr">
-          Fotosuratlar: Wikimedia Commons mualliflari, ochiq litsenziyalar asosida ·
-          <a href="/rasmlar/">Rasmlar mualliflari va litsenziyalari</a>
+          {t.footer.photos} · <a href={to(lang, '/rasmlar/')}>{t.footer.credits}</a>
         </p>
       </div>
     </footer>
@@ -135,14 +148,14 @@ const here = Astro.url.pathname;
         document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
       });
 
-      // 3D skaner: tugma bosilgandagina yuklanadi (Sketchfab ko‘rsatkichi)
+      // 3D skaner va video: tugma bosilgandagina tashqi saytdan (Sketchfab, YouTube) yuklanadi
       document.addEventListener('click', (ev) => {
-        const box = (ev.target as Element).closest<HTMLElement>('[data-model]');
+        const box = (ev.target as Element).closest<HTMLElement>('[data-embed]');
         if (!box || box.querySelector('iframe')) return;
         const f = document.createElement('iframe');
-        f.src = `https://sketchfab.com/models/${box.dataset.model}/embed?autostart=1&autospin=0.3&ui_infos=0&ui_inspector=0&ui_settings=0&ui_help=0&ui_annotations=0&ui_theme=dark`;
-        f.title = box.dataset.title ?? '3D model';
-        f.allow = 'autoplay; fullscreen; xr-spatial-tracking';
+        f.src = box.dataset.embed!;
+        f.title = box.dataset.title ?? '';
+        f.allow = 'autoplay; fullscreen; encrypted-media; picture-in-picture; xr-spatial-tracking';
         f.allowFullscreen = true;
         box.replaceChildren(f);
       });

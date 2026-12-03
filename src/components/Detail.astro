@@ -1,82 +1,74 @@
 ---
-// Batafsil sahifa shabloni: tarix davri, yodgorlik, alloma va hunar uchun umumiy
+// Batafsil sahifa shabloni — barcha bo‘limlar uchun bitta (davr, yodgorlik, pir, alloma, hunar, bugungi mavzu)
 import { Image, getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import Layout from '../layouts/Layout.astro';
-import { photo, type PhotoKey } from '../data/photos';
-import type { Model3D } from '../data/entry';
+import Embed from './Embed.astro';
+import MapBox from './MapBox.astro';
+import { photo } from '../data/photos';
+import type { Entry } from '../data/entry';
+import type { Section } from '../data/sections';
 import { linkFor } from '../data/links';
+import { langOf, to, ui } from '../i18n';
 
-type Link = { href: string; title: string; sub: string };
-interface Props {
-  path: string; // masalan /yodgorliklar/chor-minor/
-  crumb: { label: string; href: string };
-  chip: string;
-  title: string;
-  seoTitle: string;
-  summary: string;
-  lead: string;
-  photoKey: PhotoKey;
-  vt: string; // sahifalararo o‘tishda rasmni bog‘lovchi nom
-  facts: [string, string][];
-  factsTitle?: string;
-  sections: { h: string; p: string[] }[];
-  timeline?: [string, string][];
-  model?: Model3D;
-  lists?: { h: string; items: string[] }[];
-  manbalar: string[];
-  links?: { label: string; url: string }[];
-  prev?: Link;
-  next?: Link;
-  labels: [string, string]; // "Oldingi …", "Keyingi …"
-  schemaType?: 'Article' | 'TouristAttraction';
-}
-const { path, crumb, chip, title, seoTitle, summary, lead, photoKey, vt, facts, factsTitle = 'Asosiy ma’lumotlar', sections, timeline, model, lists = [], manbalar, links = [], prev, next, labels, schemaType = 'Article' } = Astro.props;
+interface Props { section: Section; e: Entry; prev?: Entry; next?: Entry; n: number; total: number }
+const { section, e, prev, next, n, total } = Astro.props;
 
+const lang = langOf(Astro.url.pathname);
+const t = ui(lang), L = t.labels, S = t.sections[section.key];
 const site = Astro.site!;
-const ph = photo(photoKey);
+const list = to(lang, `/${section.path}/`);
+const pathOf = (x: Entry) => to(lang, `/${section.path}/${x.slug}/`);
+const path = pathOf(e);
 const url = new URL(path, site).href;
+
+const ph = photo(e.photo, lang);
+const gallery = (e.gallery ?? []).map((k) => photo(k, lang));
 const share = await getImage({ src: ph.src, width: 1200, height: 630, fit: 'cover', format: 'jpg' });
-const description = `${summary} ${lead}`.slice(0, 158).replace(/\s+\S*$/, '') + '…';
-
 const posters = import.meta.glob<{ default: ImageMetadata }>('../assets/models/*.jpg', { eager: true });
-const poster = model && posters[`../assets/models/${model.poster}.jpg`]?.default;
+const poster = e.model && posters[`../assets/models/${e.model.poster}.jpg`]?.default;
 
+const chip = section.key === 'tarix' ? `${String(n).padStart(2, '0')} / ${total} · ${e.kicker}` : section.key === 'bugun' ? `${L.asOf} · ${e.kicker}` : e.kicker;
+const seoTitle = `${e.title}${section.key === 'tarix' ? ` (${e.kicker})` : ''} — ${S.detailSuffix} | Buxorolik`;
+const description = `${e.summary} ${e.lead}`.slice(0, 158).replace(/\s+\S*$/, '') + '…';
+
+const org = { '@type': 'Organization', name: 'Buxorolik', url: site.href, logo: new URL('/logo.png', site).href };
+const image = new URL(share.src, site).href;
 const main =
-  schemaType === 'TouristAttraction'
-    ? { '@context': 'https://schema.org', '@type': 'TouristAttraction', name: title, description: lead, url, image: new URL(share.src, site).href, containedInPlace: { '@type': 'City', name: 'Buxoro' } }
+  section.schema === 'TouristAttraction'
+    ? {
+        '@context': 'https://schema.org', '@type': 'TouristAttraction', name: e.title, description: e.lead, url, image, inLanguage: lang,
+        ...(e.geo && { geo: { '@type': 'GeoCoordinates', latitude: e.geo.lat, longitude: e.geo.lon }, address: e.geo.address }),
+        containedInPlace: { '@type': 'AdministrativeArea', name: 'Buxoro' },
+      }
     : {
-        '@context': 'https://schema.org',
-        '@type': 'Article',
-        headline: title,
-        description: lead,
-        inLanguage: 'uz',
-        mainEntityOfPage: url,
-        image: new URL(share.src, site).href,
-        about: { '@type': 'City', name: 'Buxoro' },
-        author: { '@type': 'Organization', name: 'Buxorolik', url: site.href },
-        publisher: { '@type': 'Organization', name: 'Buxorolik', url: site.href, logo: new URL('/logo.png', site).href },
-        datePublished: '2026-12-01',
-        dateModified: '2026-12-02',
+        '@context': 'https://schema.org', '@type': 'Article', headline: e.title, description: e.lead, inLanguage: lang, mainEntityOfPage: url, image,
+        about: { '@type': 'City', name: 'Buxoro' }, author: org, publisher: org, datePublished: '2026-12-01', dateModified: '2026-12-03',
       };
 const schema = [
   main,
   {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
+    '@context': 'https://schema.org', '@type': 'BreadcrumbList',
     itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Bosh sahifa', item: site.href },
-      { '@type': 'ListItem', position: 2, name: crumb.label, item: new URL(crumb.href, site).href },
-      { '@type': 'ListItem', position: 3, name: title, item: url },
+      { '@type': 'ListItem', position: 1, name: L.home, item: new URL(to(lang, '/'), site).href },
+      { '@type': 'ListItem', position: 2, name: t.nav[section.key], item: new URL(list, site).href },
+      { '@type': 'ListItem', position: 3, name: e.title, item: url },
     ],
   },
+  ...(e.video ? [{
+    '@context': 'https://schema.org', '@type': 'VideoObject', name: e.video.title, description: e.summary, uploadDate: '2026-12-03',
+    thumbnailUrl: `https://i.ytimg.com/vi/${e.video.id}/hqdefault.jpg`, embedUrl: `https://www.youtube.com/embed/${e.video.id}`,
+  }] : []),
 ];
 
 // Mundarija
 const toc = [
-  ...sections.map((s, i) => ({ id: `b${i + 1}`, label: s.h })),
-  ...(timeline ? [{ id: 'xronologiya', label: 'Xronologiya' }] : []),
-  ...(model ? [{ id: 'uch-olchamli', label: '3D skaner' }] : []),
+  ...e.sections.map((s, i) => ({ id: `b${i + 1}`, label: s.h })),
+  ...(gallery.length ? [{ id: 'suratlar', label: L.gallery }] : []),
+  ...(e.video ? [{ id: 'video', label: L.video }] : []),
+  ...(e.model ? [{ id: 'uch-olchamli', label: L.scan }] : []),
+  ...(e.geo ? [{ id: 'xarita', label: L.map }] : []),
+  ...(e.timeline ? [{ id: 'xronologiya', label: L.chronology }] : []),
 ];
 ---
 <Layout title={seoTitle} description={description} ogType="article" schema={schema} image={ph.src}>
@@ -84,49 +76,78 @@ const toc = [
   <article>
     <header class="page-hero">
       <div class="wrap">
-        <nav class="crumbs" aria-label="Yo‘l"><a href="/">Bosh sahifa</a><a href={crumb.href}>{crumb.label}</a><span>{title}</span></nav>
+        <nav class="crumbs" aria-label={L.breadcrumb}><a href={to(lang, '/')}>{L.home}</a><a href={list}>{t.nav[section.key]}</a><span>{e.title}</span></nav>
         <p class="era-chip">{chip}</p>
-        <h1>{title}</h1>
-        <p class="lead">{lead}</p>
+        <h1>{e.title}</h1>
+        <p class="lead">{e.lead}</p>
       </div>
     </header>
 
     <figure class="wrap wide lead-photo">
       <div class="tilt ravoq">
-        <Image src={ph.src} alt={ph.alt} widths={[800, 1400, 1920]} sizes="(max-width: 1200px) 100vw, 1180px" loading="eager" transition:name={vt} />
+        <Image src={ph.src} alt={ph.alt} widths={[800, 1400, 1920]} sizes="(max-width: 1200px) 100vw, 1180px" loading="eager" transition:name={`${section.vt}-${e.slug}`} />
       </div>
-      <figcaption>{ph.alt} · surat: {ph.author}, {ph.license}</figcaption>
+      <figcaption>{ph.alt} · {L.photoBy}: {ph.author}, {ph.license}</figcaption>
     </figure>
 
     <div class="wrap article">
       <div class="prose">
-        {sections.map((s, i) => (
+        {e.sections.map((s, i) => (
           <section id={`b${i + 1}`}>
             <h2>{s.h}</h2>
             {s.p.map((p) => <p>{p}</p>)}
           </section>
         ))}
 
-        {model && poster && (
-          <section id="uch-olchamli" class="model3d">
-            <h2>3D skaner</h2>
-            <div class="viewer" data-model={model.uid} data-title={model.title}>
-              <Image src={poster} alt={model.title} widths={[640, 1024]} sizes="(max-width: 900px) 100vw, 720px" loading="lazy" />
-              <button type="button" class="btn primary">3D ko‘rinishda ochish <span aria-hidden="true">↻</span></button>
+        {gallery.length > 0 && (
+          <section id="suratlar">
+            <h2>{L.gallery}</h2>
+            <div class="gallery">
+              {gallery.map((g) => (
+                <figure>
+                  <Image src={g.src} alt={g.alt} widths={[480, 900]} sizes="(max-width: 700px) 100vw, 400px" width={900} height={600} fit="cover" loading="lazy" />
+                  <figcaption>{g.alt} · {L.photoBy}: {g.author}, {g.license}</figcaption>
+                </figure>
+              ))}
             </div>
+          </section>
+        )}
+
+        {e.video && (
+          <section id="video">
+            <h2>{L.video}</h2>
+            <Embed src={`https://www.youtube-nocookie.com/embed/${e.video.id}?autoplay=1&rel=0`} title={e.video.title} button={`▶ ${L.playVideo}`}>
+              <img src={`https://i.ytimg.com/vi/${e.video.id}/hqdefault.jpg`} alt={e.video.title} loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+            </Embed>
+            <p class="model-note">{e.video.title} — {e.video.channel}, YouTube. {L.videoLoads}</p>
+          </section>
+        )}
+
+        {e.model && poster && (
+          <section id="uch-olchamli">
+            <h2>{L.scan}</h2>
+            <Embed src={`https://sketchfab.com/models/${e.model.uid}/embed?autostart=1&autospin=0.3&ui_infos=0&ui_inspector=0&ui_settings=0&ui_help=0&ui_annotations=0&ui_theme=dark`} title={e.model.title} button={`${L.open3d} ↻`}>
+              <Image src={poster} alt={e.model.title} widths={[640, 1024]} sizes="(max-width: 900px) 100vw, 720px" loading="lazy" />
+            </Embed>
             <p class="model-note">
-              {model.note} Model: “{model.title}” — {model.author}, {model.license},{' '}
-              <a href={`https://sketchfab.com/3d-models/${model.uid}`} target="_blank" rel="noopener">Sketchfab</a>.
-              Tugma bosilganda model Sketchfab saytidan yuklanadi.
+              {e.model.note} {L.modelBy}: “{e.model.title}” — {e.model.author}, {e.model.license},{' '}
+              <a href={`https://sketchfab.com/3d-models/${e.model.uid}`} target="_blank" rel="noopener">Sketchfab</a>. {L.scanLoads}
             </p>
           </section>
         )}
 
-        {timeline && (
+        {e.geo && (
+          <section id="xarita">
+            <h2>{L.map}</h2>
+            <MapBox points={[e.geo]} zoom={section.key === 'pirlar' ? 15 : 17} title={e.title} address={e.geo.address} />
+          </section>
+        )}
+
+        {e.timeline && (
           <section id="xronologiya">
-            <h2>Xronologiya</h2>
+            <h2>{L.chronology}</h2>
             <ol class="chrono">
-              {timeline.map(([y, t]) => <li><time>{y}</time><span>{t}</span></li>)}
+              {e.timeline.map(([y, x]) => <li><time>{y}</time><span>{x}</span></li>)}
             </ol>
           </section>
         )}
@@ -134,34 +155,37 @@ const toc = [
 
       <aside>
         <div class="box">
-          <h2>{factsTitle}</h2>
+          <h2>{S.factsTitle}</h2>
           <dl>
-            {facts.map(([k, v]) => <><dt>{k}</dt><dd>{v}</dd></>)}
+            {e.facts.map(([k, v]) => <><dt>{k}</dt><dd>{v}</dd></>)}
+            {e.geo && <><dt>{L.location}</dt><dd>{e.geo.address} — <a href="#xarita">{L.map}</a></dd></>}
           </dl>
         </div>
-        <nav class="box toc" aria-label="Mundarija">
-          <h2>Mundarija</h2>
-          <ol>{toc.map((t) => <li><a href={`#${t.id}`}>{t.label}</a></li>)}</ol>
+        <nav class="box toc" aria-label={L.toc}>
+          <h2>{L.toc}</h2>
+          <ol>{toc.map((x) => <li><a href={`#${x.id}`}>{x.label}</a></li>)}</ol>
         </nav>
-        {lists.map((l) => (
+        {(e.lists ?? []).map((l) => (
           <div class="box">
             <h2>{l.h}</h2>
-            <ul>{l.items.map((m) => { const to = linkFor(m, path); return <li>{to ? <a href={to}>{m}</a> : m}</li>; })}</ul>
+            <ul>{l.items.map((m) => { const href = linkFor(m, path, lang); return <li>{href ? <a href={href}>{m}</a> : m}</li>; })}</ul>
           </div>
         ))}
-        <div class="box quiet">
-          <h2>Manbalar</h2>
-          <ul>
-            {manbalar.map((m) => <li>{m}</li>)}
-            {links.map((l) => <li><a href={l.url} target="_blank" rel="noopener">{l.label}</a></li>)}
-          </ul>
-        </div>
+        {(e.manbalar.length > 0 || e.links) && (
+          <div class="box quiet">
+            <h2>{L.sources}</h2>
+            <ul>
+              {e.manbalar.map((m) => <li>{m}</li>)}
+              {(e.links ?? []).map((l) => <li><a href={l.url} target="_blank" rel="noopener">{l.label}</a></li>)}
+            </ul>
+          </div>
+        )}
       </aside>
     </div>
 
-    <nav class="wrap pager" aria-label="Boshqa sahifalar">
-      {prev ? <a href={prev.href} rel="prev"><small>← {labels[0]}</small><strong>{prev.title}</strong><span>{prev.sub}</span></a> : <a href={crumb.href}><small>← Ortga</small><strong>{crumb.label}</strong><span>Ro‘yxatga qaytish</span></a>}
-      {next ? <a href={next.href} rel="next" class="next"><small>{labels[1]} →</small><strong>{next.title}</strong><span>{next.sub}</span></a> : <a href={crumb.href} class="next"><small>Tugadi</small><strong>{crumb.label}</strong><span>Ro‘yxatga qaytish</span></a>}
+    <nav class="wrap pager" aria-label={L.otherPages}>
+      {prev ? <a href={pathOf(prev)} rel="prev"><small><span class="arr">←</span> {S.prev}</small><strong>{prev.title}</strong><span>{prev.kicker}</span></a> : <a href={list}><small><span class="arr">←</span> {L.back}</small><strong>{t.nav[section.key]}</strong><span>{L.backToList}</span></a>}
+      {next ? <a href={pathOf(next)} rel="next" class="next"><small>{S.next} <span class="arr">→</span></small><strong>{next.title}</strong><span>{next.kicker}</span></a> : <a href={list} class="next"><small>{L.done}</small><strong>{t.nav[section.key]}</strong><span>{L.backToList}</span></a>}
     </nav>
   </article>
 </Layout>

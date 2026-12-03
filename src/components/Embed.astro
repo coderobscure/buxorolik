@@ -1,0 +1,9 @@
+---
+// Tashqi saytdagi narsa (video, 3D model): avval faqat muqova va tugma, bosilganda yuklanadi
+interface Props { src: string; title: string; button: string }
+const { src, title, button } = Astro.props;
+---
+<div class="viewer" data-embed={src} data-title={title}>
+  <slot />
+  <button type="button" class="btn primary">{button}</button>
+</div>

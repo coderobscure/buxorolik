@@ -1,0 +1,27 @@
+---
+// Yandex xaritasi (kalit talab qilmaydigan vidjet) va tashqi xaritalarga havolalar
+import { langOf, ui } from '../i18n';
+
+interface Props { points: { lat: number; lon: number }[]; zoom?: number; title: string; address?: string }
+const { points, zoom = 16, title, address } = Astro.props;
+const lang = langOf(Astro.url.pathname);
+const L = ui(lang).labels;
+const yl = { uz: 'uz_UZ', ru: 'ru_RU', en: 'en_US', ar: 'en_US' }[lang]; // Yandex arabchani qo‘llamaydi
+const c = { lat: points.reduce((s, p) => s + p.lat, 0) / points.length, lon: points.reduce((s, p) => s + p.lon, 0) / points.length };
+// Bir nuqta — oddiy belgi; bir nechta — tartib raqamli belgilar
+const pt = points.map((p, i) => `${p.lon},${p.lat},pm2rdm${points.length > 1 ? i + 1 : ''}`).join('~');
+const widget = `https://yandex.uz/map-widget/v1/?ll=${c.lon}%2C${c.lat}&z=${zoom}&pt=${encodeURIComponent(pt)}&lang=${yl}`;
+const one = points.length === 1 ? points[0] : undefined;
+---
+<div class="mapbox">
+  <iframe src={widget} title={title} loading="lazy" allowfullscreen></iframe>
+</div>
+{one && (
+  <>
+    <p class="model-note">{address} · {L.coordinates}: <bdi dir="ltr">{one.lat.toFixed(5)}, {one.lon.toFixed(5)}</bdi></p>
+    <p class="map-links">
+      <a class="btn dark" href={`https://yandex.uz/maps/?pt=${one.lon},${one.lat}&z=17&l=map`} target="_blank" rel="noopener">{L.openYandex} <span class="arr" aria-hidden="true">→</span></a>
+      <a class="btn dark" href={`https://www.google.com/maps/search/?api=1&query=${one.lat},${one.lon}`} target="_blank" rel="noopener">{L.openGoogle}</a>
+    </p>
+  </>
+)}

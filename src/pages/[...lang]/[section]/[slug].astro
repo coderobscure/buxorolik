@@ -1,0 +1,20 @@
+---
+// Har bir mavzuning batafsil sahifasi — barcha bo‘limlar va tillar uchun
+import Detail from '../../../components/Detail.astro';
+import { SECTIONS } from '../../../data/sections';
+import { entries } from '../../../data/content';
+import { LANGS, langParam } from '../../../i18n';
+
+export function getStaticPaths() {
+  return LANGS.flatMap((lang) =>
+    SECTIONS.flatMap((section) => {
+      const all = entries(section.key, lang);
+      return all.map((e, i) => ({
+        params: { lang: langParam(lang), section: section.path, slug: e.slug },
+        props: { section, e, prev: all[i - 1], next: all[i + 1], n: i + 1, total: all.length },
+      }));
+    }),
+  );
+}
+---
+<Detail {...Astro.props} />

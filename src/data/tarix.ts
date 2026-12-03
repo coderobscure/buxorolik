@@ -1,22 +1,15 @@
 // Buxoro tarixining davrlari. Har biri /tarix/<slug>/ sahifasida ochiladi.
 // Sanalar manbalarda farqlanadigan joylarda "taxminan" yoki asr ko‘rsatilgan.
 
-export type Davr = {
-  slug: string;
-  era: string;
-  title: string;
-  summary: string; // ro‘yxat va meta description uchun
-  lead: string;
-  facts: [string, string][];
-  sections: { h: string; p: string[] }[];
-  monuments: string[];
-  manbalar: string[];
-};
+import type { Entry } from './entry';
+import { xronologiya } from './xronologiya.ts'; // kengaytma bilan: scripts/check-i18n.ts ham shu faylni to‘g‘ridan-to‘g‘ri o‘qiydi
 
-export const davrlar: Davr[] = [
+// Xronologiya alohida faylda (xronologiya.ts) — pastda `tarix` ichiga qo‘shiladi
+const davrlar: Omit<Entry, 'timeline'>[] = [
   {
     slug: 'qadimiy-buxoro',
-    era: 'Mil. avv. I ming yillik',
+    photo: 'ark',
+    kicker: 'Mil. avv. I ming yillik',
     title: 'Vohadagi qadimiy shahar',
     summary: 'Zarafshon vohasida shahar hayoti shakllanadi. Ark turgan tepalik Buxoroning eng qadimgi qatlamlarini saqlaydi.',
     lead: 'Buxoro Zarafshon daryosining quyi oqimidagi serhosil vohada, Qizilqum chegarasida paydo bo‘lgan. Arxeologik qatlamlar shahar yoshini kamida 2500 yil deb belgilashga asos bergan.',
@@ -57,12 +50,13 @@ export const davrlar: Davr[] = [
         ],
       },
     ],
-    monuments: ['Ark qal’asi', 'Poykent shahar xarobasi (Qorako‘l tumani)', 'Varaxsha xarobasi (Jondor tumani)'],
+    lists: [{ h: 'Shu davr yodgorliklari', items: ['Ark qal’asi', 'Poykent shahar xarobasi (Qorako‘l tumani)', 'Varaxsha xarobasi (Jondor tumani)'] }],
     manbalar: ['Abu Bakr Narshaxiy. “Buxoro tarixi”', 'YUNESKO Butunjahon merosi markazi: Buxoro tarixiy markazi', 'Buxoro vohasi mudofaa devori bo‘yicha arxeologik tadqiqotlar (ISAW, Nyu-York universiteti)'],
   },
   {
     slug: 'islom-nuri',
-    era: 'VIII asr',
+    photo: 'magoki-attori',
+    kicker: 'VIII asr',
     title: 'Islom nuri',
     summary: 'Buxoro Islom olami tarkibiga kiradi. 712–713-yillarda Ark ichida shaharning ilk jome masjidi bunyod etiladi.',
     lead: 'VIII asr boshida Buxoro Islom olami tarkibiga kirdi va bir-ikki asr ichida uning eng nufuzli ilm markazlaridan biriga aylandi. “Qubbat ul-Islom” — “Islom gumbazi” degan sharafli nom shu davrdan meros.',
@@ -102,12 +96,13 @@ export const davrlar: Davr[] = [
         ],
       },
     ],
-    monuments: ['Ark qal’asi (ilk masjid o‘rni)', 'Magoki Attori masjidi', 'Abu Hafs Kabir ziyoratgohi'],
+    lists: [{ h: 'Shu davr yodgorliklari', items: ['Ark qal’asi (ilk masjid o‘rni)', 'Magoki Attori masjidi', 'Abu Hafs Kabir ziyoratgohi'] }],
     manbalar: ['Abu Bakr Narshaxiy. “Buxoro tarixi”', 'O‘zbekiston Milliy ensiklopediyasi: “Buxoro”, “Buxoriy” maqolalari'],
   },
   {
     slug: 'somoniylar',
-    era: '819–999',
+    photo: 'somoniylar',
+    kicker: '819–999',
     title: 'Somoniylar — oltin davr',
     summary: 'Ismoil Somoniy davrida Buxoro poytaxtga aylanadi va Islom olamining ilm markazlaridan biri bo‘ladi.',
     lead: 'Somoniylar davrida Buxoro Movarounnahr va Xurosonni birlashtirgan yirik davlatning poytaxti bo‘ldi. Rudakiy she’rlari, Ibn Sino tahsil olgan kutubxona va Somoniylar maqbarasi shu davr mahsuli.',
@@ -155,12 +150,13 @@ export const davrlar: Davr[] = [
         ],
       },
     ],
-    monuments: ['Ismoil Somoniy maqbarasi', 'Afshona — Ibn Sino muzeyi (Peshku tumani)'],
+    lists: [{ h: 'Shu davr yodgorliklari', items: ['Ismoil Somoniy maqbarasi', 'Afshona — Ibn Sino muzeyi (Peshku tumani)'] }],
     manbalar: ['Abu Bakr Narshaxiy. “Buxoro tarixi”', 'Abu Ali ibn Sino. Tarjimai hol', 'O‘zbekiston Milliy ensiklopediyasi: “Somoniylar” maqolasi'],
   },
   {
     slug: 'qoraxoniylar',
-    era: 'XI–XII asrlar',
+    photo: 'minora-tepasi',
+    kicker: 'XI–XII asrlar',
     title: 'Qoraxoniylar me’morchiligi',
     summary: '1127-yilda Arslonxon buyrug‘i bilan Minorai Kalon qad ko‘taradi. Namozgoh va Magoki Attori masjidlari shu davrga oid.',
     lead: 'Qoraxoniylar davrida Buxoro me’morchiligida pishiq g‘isht san’ati yuksak darajaga chiqdi. Shaharning ramzi — Minorai Kalon aynan shu davrda bunyod etilgan.',
@@ -204,12 +200,13 @@ export const davrlar: Davr[] = [
         ],
       },
     ],
-    monuments: ['Minorai Kalon', 'Namozgoh masjidi', 'Magoki Attori masjidi', 'Vobkent minorasi'],
+    lists: [{ h: 'Shu davr yodgorliklari', items: ['Minorai Kalon', 'Namozgoh masjidi', 'Magoki Attori masjidi', 'Vobkent minorasi'] }],
     manbalar: ['Abu Bakr Narshaxiy. “Buxoro tarixi” (keyingi davr qo‘shimchalari bilan)', 'Minorai Kalondagi kufiy bitiklar', 'O‘zbekiston Milliy ensiklopediyasi: “Minorai Kalon” maqolasi'],
   },
   {
     slug: 'mogullar-bosqini',
-    era: '1220-yil va XIII–XIV asrlar',
+    photo: 'boxarziy',
+    kicker: '1220-yil va XIII–XIV asrlar',
     title: 'Mo‘g‘ullar bosqini',
     summary: '1220-yilda shahar og‘ir vayronagarchilikni boshdan kechiradi, biroq asta-sekin qayta tiklanadi.',
     lead: '1220-yil fevralida Chingizxon qo‘shini Buxoroni qamal qildi. Shahar yondirildi va vayron bo‘ldi, ammo bir necha o‘n yil ichida ilm va ma’naviyat markazi sifatida qayta tiklana boshladi.',
@@ -251,12 +248,13 @@ export const davrlar: Davr[] = [
         ],
       },
     ],
-    monuments: ['Minorai Kalon', 'Sayfiddin Boxarziy maqbarasi', 'Bayonqulixon maqbarasi', 'Bahouddin Naqshband majmuasi'],
+    lists: [{ h: 'Shu davr yodgorliklari', items: ['Minorai Kalon', 'Sayfiddin Boxarziy maqbarasi', 'Bayonqulixon maqbarasi', 'Bahouddin Naqshband majmuasi'] }],
     manbalar: ['Atomalik Juvayniy. “Tarixi jahongusho”', 'Ibn al-Asir. “Al-Komil fit-tarix”', 'Ibn Battuta. “Sayohatnoma”'],
   },
   {
     slug: 'temuriylar',
-    era: 'XIV asr oxiri — XV asr',
+    photo: 'ulugbek',
+    kicker: 'XIV asr oxiri — XV asr',
     title: 'Temuriylar davri',
     summary: '1417-yilda Mirzo Ulug‘bek Buxoroda madrasa qurdiradi. Naqshbandiya tariqati keng yoyiladi.',
     lead: 'Amir Temur va Temuriylar davrida Buxoro ilm va ziyorat markazi sifatida qayta yuksaldi. Mirzo Ulug‘bek madrasasi peshtoqidagi ilm haqidagi hadis o‘sha davr ruhini ifodalaydi.',
@@ -290,12 +288,13 @@ export const davrlar: Davr[] = [
         ],
       },
     ],
-    monuments: ['Ulug‘bek madrasasi', 'Chashmai Ayub', 'Bahouddin Naqshband majmuasi', 'G‘ijduvondagi Ulug‘bek madrasasi'],
+    lists: [{ h: 'Shu davr yodgorliklari', items: ['Ulug‘bek madrasasi', 'Chashmai Ayub', 'Bahouddin Naqshband majmuasi', 'G‘ijduvondagi Ulug‘bek madrasasi'] }],
     manbalar: ['Ulug‘bek madrasasidagi bitiklar', 'O‘zbekiston Milliy ensiklopediyasi: “Bahouddin Naqshband”, “Ulug‘bek madrasasi” maqolalari'],
   },
   {
     slug: 'shayboniylar',
-    era: 'XVI asr',
+    photo: 'mir-arab',
+    kicker: 'XVI asr',
     title: 'Shayboniylar poytaxti',
     summary: 'Poi Kalon ansambli shakllanadi. Abdullaxon II davrida savdo toqlari, madrasalar va karvonsaroylar quriladi.',
     lead: 'XVI asrda Buxoro yirik davlatning poytaxtiga aylandi va bugun biz ko‘rib turgan qiyofasining katta qismini oldi: Poi Kalon ansambli, savdo toqlari, Ko‘kaldosh madrasasi shu asrda bunyod etilgan.',
@@ -338,12 +337,13 @@ export const davrlar: Davr[] = [
         ],
       },
     ],
-    monuments: ['Kalon masjidi', 'Mir Arab madrasasi', 'Toqi Zargaron', 'Ko‘kaldosh madrasasi', 'Chor Bakr majmuasi'],
+    lists: [{ h: 'Shu davr yodgorliklari', items: ['Kalon masjidi', 'Mir Arab madrasasi', 'Toqi Zargaron', 'Ko‘kaldosh madrasasi', 'Chor Bakr majmuasi'] }],
     manbalar: ['Hofiz Tanish Buxoriy. “Abdullanoma”', 'O‘zbekiston Milliy ensiklopediyasi: “Shayboniylar”, “Buxoro xonligi” maqolalari'],
   },
   {
     slug: 'ashtarxoniylar',
-    era: 'XVII asr — XVIII asr o‘rtasi',
+    photo: 'nodir-devonbegi',
+    kicker: 'XVII asr — XVIII asr o‘rtasi',
     title: 'Ashtarxoniylar davri',
     summary: 'Labi hovuz ansambli va Abdulazizxon madrasasi bunyod etiladi. Buxoro Ipak yo‘lining yirik savdo bekati bo‘lib qoladi.',
     lead: 'XVII asrda Buxoro yuragida Labi hovuz ansambli paydo bo‘ldi. Ashtarxoniylar davri nafis koshinkorlik, kitobat san’ati va tibbiyot ilmi rivoji bilan yodda qolgan.',
@@ -383,12 +383,13 @@ export const davrlar: Davr[] = [
         ],
       },
     ],
-    monuments: ['Labi hovuz', 'Nodir devonbegi madrasasi va xonaqohi', 'Abdulazizxon madrasasi', 'Bolo hovuz masjidi'],
+    lists: [{ h: 'Shu davr yodgorliklari', items: ['Labi hovuz', 'Nodir devonbegi madrasasi va xonaqohi', 'Abdulazizxon madrasasi', 'Bolo hovuz masjidi'] }],
     manbalar: ['Mahmud ibn Vali. “Bahr ul-asror”', 'O‘zbekiston Milliy ensiklopediyasi: “Ashtarxoniylar”, “Labi hovuz” maqolalari'],
   },
   {
     slug: 'buxoro-amirligi',
-    era: '1756–1920',
+    photo: 'sitorai-mohi-xosa',
+    kicker: '1756–1920',
     title: 'Buxoro amirligi',
     summary: 'Mang‘itlar sulolasi davrida Chor Minor va Sitorai Mohi Xosa quriladi. XX asr boshida jadidlar harakati shakllanadi.',
     lead: 'Mang‘itlar sulolasi davrida Buxoro amirlik poytaxti bo‘ldi. Bu davr Chor Minor kabi o‘ziga xos obidalar, temir yo‘lning kirib kelishi va jadid ma’rifatparvarlarining faoliyati bilan tarixda qoldi.',
@@ -430,12 +431,13 @@ export const davrlar: Davr[] = [
         ],
       },
     ],
-    monuments: ['Chor Minor', 'Sitorai Mohi Xosa saroyi', 'Bolo hovuz masjidi ayvoni', 'Kogondagi amir saroyi'],
+    lists: [{ h: 'Shu davr yodgorliklari', items: ['Chor Minor', 'Sitorai Mohi Xosa saroyi', 'Bolo hovuz masjidi ayvoni', 'Kogondagi amir saroyi'] }],
     manbalar: ['Ahmad Donish. “Navodir ul-vaqoe’”', 'Sadriddin Ayniy. “Buxoro inqilobi tarixi uchun materiallar”', 'O‘zbekiston Milliy ensiklopediyasi: “Buxoro amirligi” maqolasi'],
   },
   {
     slug: 'yigirmanchi-asr',
-    era: '1920–1991',
+    photo: 'ark-darvozasi',
+    kicker: '1920–1991',
     title: 'XX asr sinovlari',
     summary: '1920-yilda amirlik tugatiladi, 1924-yildan Buxoro O‘zbekiston tarkibida rivojlanadi.',
     lead: 'XX asr Buxoro uchun keskin o‘zgarishlar davri bo‘ldi: amirlik tugatildi, obidalar zarar ko‘rdi, ziyolilar qatag‘onga uchradi. Shu bilan birga, shahar o‘z merosini saqlab qoldi va sanoat markaziga aylandi.',
@@ -477,12 +479,13 @@ export const davrlar: Davr[] = [
         ],
       },
     ],
-    monuments: ['Ark qal’asi', 'Mir Arab madrasasi', 'Fayzulla Xo‘jayev uy-muzeyi'],
+    lists: [{ h: 'Shu davr yodgorliklari', items: ['Ark qal’asi', 'Mir Arab madrasasi', 'Fayzulla Xo‘jayev uy-muzeyi'] }],
     manbalar: ['O‘zbekiston Milliy ensiklopediyasi: “Buxoro Xalq Sovet Respublikasi” maqolasi', 'O‘zbekiston musulmonlari idorasi: Mir Arab madrasasi tarixi'],
   },
   {
     slug: 'mustaqillik',
-    era: '1991 — bugun',
+    photo: 'labi-hovuz',
+    kicker: '1991 — bugun',
     title: 'Mustaqillik davri',
     summary: 'Tarixiy markaz YUNESKO merosiga kiritiladi, 2500 yillik nishonlanadi, Buxoro Islom madaniyati poytaxti deb e’lon qilinadi.',
     lead: 'Mustaqillik yillarida Buxoroning tarixiy merosi jahon miqyosida e’tirof etildi, ziyoratgohlar obod qilindi, shahar zamonaviy transport va turizm infratuzilmasiga ega bo‘ldi.',
@@ -524,7 +527,9 @@ export const davrlar: Davr[] = [
         ],
       },
     ],
-    monuments: ['Buxoro tarixiy markazi (YUNESKO)', 'Bahouddin Naqshband majmuasi', 'Abdulxoliq G‘ijduvoniy majmuasi'],
+    lists: [{ h: 'Shu davr yodgorliklari', items: ['Buxoro tarixiy markazi (YUNESKO)', 'Bahouddin Naqshband majmuasi', 'Abdulxoliq G‘ijduvoniy majmuasi'] }],
     manbalar: ['YUNESKO Butunjahon merosi markazi: Buxoro tarixiy markazi', 'ICESCO: Buxoro — Islom madaniyati poytaxti, 2020', 'O‘zbekiston rasmiy axborot manbalari (2026)'],
   },
 ];
+
+export const tarix: Entry[] = davrlar.map((d) => ({ ...d, timeline: xronologiya[d.slug] }));

@@ -1,0 +1,51 @@
+---
+// Fotosuratlar va 3D skanerlar mualliflari, litsenziyalari (CC BY / CC BY-SA shartlari shuni talab qiladi)
+import { Image } from 'astro:assets';
+import Layout from '../../layouts/Layout.astro';
+import { allPhotos } from '../../data/photos';
+import { entries } from '../../data/content';
+import { LANGS, langOf, langParam, to, ui } from '../../i18n';
+
+export const getStaticPaths = () => LANGS.map((l) => ({ params: { lang: langParam(l) } }));
+
+const lang = langOf(Astro.url.pathname);
+const t = ui(lang), C = t.credits;
+const models = [...entries('yodgorliklar', lang), ...entries('hunar', lang)].filter((e) => e.model).map((e) => e.model!);
+---
+<Layout title={C.seoTitle} description={C.description}>
+  <header class="page-hero">
+    <div class="wrap">
+      <nav class="crumbs" aria-label={t.labels.breadcrumb}><a href={to(lang, '/')}>{t.labels.home}</a><span>{C.crumb}</span></nav>
+      <h1>{C.h1}</h1>
+      <p class="lead">{C.lead}</p>
+    </div>
+  </header>
+
+  <section class="wrap">
+    <ul class="credits">
+      {allPhotos(lang).map((p) => (
+        <li>
+          <Image src={p.src} alt={p.alt} widths={[240]} sizes="120px" width={240} height={160} fit="cover" loading="lazy" />
+          <div>
+            <strong>{p.alt}</strong>
+            <span>{C.author}: {p.author || C.unknown} · {C.license}: {p.licenseUrl ? <a href={p.licenseUrl} target="_blank" rel="noopener license">{p.license}</a> : p.license}</span>
+            <a href={p.page} target="_blank" rel="noopener">{C.original}: {p.title}</a>
+          </div>
+        </li>
+      ))}
+    </ul>
+
+    <h2 class="credits-h">{C.scans}</h2>
+    <ul class="credits plain">
+      {models.map((m) => (
+        <li>
+          <div>
+            <strong>{m.title}</strong>
+            <span>{C.author}: {m.author} · {C.license}: {m.license}</span>
+            <a href={`https://sketchfab.com/3d-models/${m.uid}`} target="_blank" rel="noopener">{C.originalModel}</a>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </section>
+</Layout>

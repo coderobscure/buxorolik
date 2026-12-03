@@ -1,0 +1,94 @@
+---
+// Bosh sahifa qisqa: bosh ekran, shahar haqida ikki og‘iz so‘z, bo‘limlarga yo‘l va uchta tanlangan obida.
+import { Image, getImage } from 'astro:assets';
+import Layout from '../../layouts/Layout.astro';
+import Card from '../../components/Card.astro';
+import { SECTIONS } from '../../data/sections';
+import { entries } from '../../data/content';
+import { photo } from '../../data/photos';
+import { LANGS, langOf, langParam, to, ui } from '../../i18n';
+
+export const getStaticPaths = () => LANGS.map((l) => ({ params: { lang: langParam(l) } }));
+
+const lang = langOf(Astro.url.pathname);
+const t = ui(lang), H = t.home;
+const site = Astro.site!;
+const home = new URL(to(lang, '/'), site).href;
+const hero = photo('poi-kalon', lang);
+const share = await getImage({ src: hero.src, width: 1200, height: 630, fit: 'cover', format: 'jpg' });
+const yodgorliklar = entries('yodgorliklar', lang);
+const tanlangan = ['minorai-kalon', 'ark-qalasi', 'ismoil-somoniy-maqbarasi'].map((s) => yodgorliklar.find((y) => y.slug === s)!);
+
+const schema = [
+  {
+    '@context': 'https://schema.org', '@type': 'WebSite', name: 'Buxorolik', alternateName: 'buxorolik.uz', url: home, inLanguage: lang, description: H.description,
+    publisher: { '@type': 'Organization', name: 'Buxorolik', url: site.href, logo: new URL('/logo.png', site).href },
+  },
+  {
+    '@context': 'https://schema.org', '@type': 'TouristDestination', name: H.h1, alternateName: ['Buxoro', 'Bukhara', 'Бухара', 'بخارى'], description: H.description, url: home,
+    image: new URL(share.src, site).href,
+    geo: { '@type': 'GeoCoordinates', latitude: 39.7747, longitude: 64.4286 },
+    containedInPlace: { '@type': 'Country', name: 'Uzbekistan' },
+    sameAs: ['https://uz.wikipedia.org/wiki/Buxoro', 'https://whc.unesco.org/en/list/602/'],
+    includesAttraction: yodgorliklar.map((m) => ({ '@type': 'TouristAttraction', name: m.title, description: m.summary, url: new URL(to(lang, `/yodgorliklar/${m.slug}/`), site).href })),
+  },
+];
+---
+<Layout title={H.seoTitle} description={H.description} schema={schema}>
+  <section class="hero">
+    <Image class="hero-img" src={hero.src} alt={hero.alt} widths={[960, 1600, 2400, 3840]} sizes="100vw" loading="eager" fetchpriority="high" />
+    <div class="hero-in">
+      <p class="calli" lang="fa" dir="rtl">بخارای شریف</p>
+      <h1>{H.h1}</h1>
+      <p class="tagline">{H.tagline}</p>
+      <p class="lead">{H.lead}</p>
+      <div class="actions">
+        <a class="btn primary" href={to(lang, '/tarix/')}>{H.ctaHistory} <span class="arr" aria-hidden="true">→</span></a>
+        <a class="btn" href={to(lang, '/yodgorliklar/')}>{t.nav.yodgorliklar}</a>
+      </div>
+    </div>
+    <p class="hero-note">{H.heroCaption} · {t.labels.photoBy}: {hero.author}, {hero.license}</p>
+  </section>
+
+  <ul class="stats">
+    {t.stats.map((s) => (
+      <li>
+        <strong>{s.value}</strong>
+        <span>{s.label}</span>
+        <small>{s.note}</small>
+      </li>
+    ))}
+  </ul>
+
+  <section class="wrap about">
+    <div class="head reveal">
+      <p class="eyebrow">{H.aboutEyebrow}</p>
+      <h2>{H.aboutTitle}</h2>
+    </div>
+    <div class="intro reveal">
+      {H.about.map((p) => <p>{p}</p>)}
+    </div>
+  </section>
+
+  <section class="wrap">
+    <div class="head reveal">
+      <p class="eyebrow">{H.sectionsEyebrow}</p>
+      <h2>{H.sectionsTitle}</h2>
+      <p class="sub">{H.sectionsSub}</p>
+    </div>
+    <div class="grid sections">
+      {SECTIONS.map((s) => <Card href={to(lang, `/${s.path}/`)} photoKey={s.photo} title={t.nav[s.key]} summary={t.sections[s.key].tile} kicker={`${entries(s.key, lang).length} ${t.sections[s.key].count}`} more={t.labels.toSection} />)}
+    </div>
+  </section>
+
+  <section class="wrap">
+    <div class="head reveal">
+      <p class="eyebrow">{H.featuredEyebrow}</p>
+      <h2>{H.featuredTitle}</h2>
+    </div>
+    <div class="grid cards">
+      {tanlangan.map((m) => <Card href={to(lang, `/yodgorliklar/${m.slug}/`)} photoKey={m.photo} title={m.title} summary={m.summary} kicker={m.kicker} more={t.labels.more} vt={`yod-${m.slug}`} />)}
+    </div>
+    <p class="all"><a class="btn dark" href={to(lang, '/yodgorliklar/')}>{H.allMonuments} <span class="arr" aria-hidden="true">→</span></a></p>
+  </section>
+</Layout>
